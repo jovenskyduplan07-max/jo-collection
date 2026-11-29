@@ -269,6 +269,14 @@
   .note-dlg{font-size:.88rem;color:#5d4f68;margin:0 0 14px}
   .avis-stock{margin:0 0 14px;padding:12px 14px;border-left:3px solid var(--mauve-fonce);background:#fffdfb;border-radius:6px;font-size:.92rem;color:var(--encre)}
   .avis-stock div{margin:2px 0}
+  .ajouter,#dlgAjouter{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .pastille{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--mauve);color:var(--nuit);font:700 .78rem var(--sans);line-height:1}
+  .pastille.pop{animation:pastillePop .32s ease-out}
+  .produit .ligne{flex-wrap:wrap;row-gap:8px}
+  .produit .ligne .prix{white-space:nowrap}
+  .produit .ligne .ajouter{margin-left:auto}
+  @keyframes pastillePop{0%{transform:scale(.6)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion:reduce){.pastille.pop{animation:none}}
   .photo-btn{border:0;padding:0;width:100%;cursor:pointer;font:inherit}
   .titre-btn{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
   .titre-btn:hover{text-decoration:underline}
@@ -565,8 +573,8 @@
         <input id="nom" name="nom" type="text" maxlength="80" autocomplete="name" required>
         <label for="tel">Téléphone (WhatsApp de préférence)</label>
         <input id="tel" name="tel" type="tel" maxlength="20" inputmode="tel" autocomplete="tel" required>
-        <label for="livraison">Mode de réception</label>
-        <select id="livraison" name="livraison">
+        <label for="modeReception">Mode de réception</label>
+        <select id="modeReception" name="livraison">
           <option value="Livraison">Livraison</option>
           <option value="Retrait">Retrait sur place</option>
         </select>
@@ -893,9 +901,45 @@
     if(stockBas(p)){ det.appendChild(el("p","stock-bas","Plus que " + p.quantite + " en stock")); }
     var b = $("dlgAjouter");
     b.disabled = !p.stock;
-    b.textContent = p.stock ? "Ajouter au panier" : "Épuisé";
-    b.onclick = function(){ var ok = ajouterSiPossible(p); b.textContent = ok ? "Ajouté au panier" : "Stock maximum atteint"; setTimeout(function(){ b.textContent = "Ajouter au panier"; }, 1400); };
+    produitDlg = p;
+    majBoutonDlg(p);
+    b.onclick = function(){
+      var ok = ajouterSiPossible(p);
+      majBoutonDlg(p, ok ? "ajoute" : "max", true);
+      setTimeout(function(){ majBoutonDlg(p); }, 1400);
+    };
     ouvrirDlg("dlgProduit");
+  }
+
+  /* ---- indicateur « ×N » sur les boutons Ajouter : combien de fois le produit est déjà dans le panier ---- */
+  function majBoutonAjouter(b, p, etat, animer){
+    var q = panier[p.id] || 0;
+    b.textContent = "";
+    b.appendChild(el("span","", etat === "ajoute" ? t("ajoute") : (etat === "max" ? "Stock maximum" : t("ajouter"))));
+    if(q > 0){
+      var pa = el("span","pastille","×" + q); pa.setAttribute("aria-hidden","true");
+      if(animer){ pa.classList.add("pop"); }
+      b.appendChild(pa);
+    }
+    b.setAttribute("aria-label", tf("aria_ajouter_prod", p.nom) + (q > 0 ? " — déjà " + q + " dans le panier" : ""));
+  }
+  var produitDlg = null;
+  function majBoutonDlg(p, etat, animer){
+    var b = $("dlgAjouter"), q = panier[p.id] || 0;
+    b.textContent = "";
+    if(!p.stock){ b.textContent = "Épuisé"; return; }
+    b.appendChild(el("span","", etat === "ajoute" ? "Ajouté au panier" : (etat === "max" ? "Stock maximum atteint" : "Ajouter au panier")));
+    if(q > 0){
+      var pa = el("span","pastille","×" + q); pa.setAttribute("aria-hidden","true");
+      if(animer){ pa.classList.add("pop"); }
+      b.appendChild(pa);
+    }
+    b.setAttribute("aria-label", "Ajouter au panier" + (q > 0 ? " — déjà " + q + " dans le panier" : ""));
+  }
+  function majPastilles(){
+    var bs = document.querySelectorAll(".ajouter[data-pid]");
+    for(var i=0;i<bs.length;i++){ var p = trouver(bs[i].getAttribute("data-pid")); if(p){ majBoutonAjouter(bs[i], p); } }
+    if(produitDlg && $("dlgProduit").open){ majBoutonDlg(produitDlg); }
   }
 
   /* ---- confirmation après l'envoi de la commande ---- */
@@ -1108,9 +1152,13 @@
       var droite = el("span","prix"); remplirPrix(droite, p);
       l.appendChild(droite);
       if(p.stock){
-        var b = el("button","ajouter",t("ajouter")); b.type="button";
-        b.setAttribute("aria-label",tf("aria_ajouter_prod",p.nom));
-        b.addEventListener("click", function(){ var ok = ajouterSiPossible(p); b.textContent = ok ? t("ajoute") : "Stock maximum"; setTimeout(function(){ b.textContent=t("ajouter"); },1400); });
+        var b = el("button","ajouter"); b.type="button"; b.setAttribute("data-pid", p.id);
+        majBoutonAjouter(b, p);
+        b.addEventListener("click", function(){
+          var ok = ajouterSiPossible(p);
+          majBoutonAjouter(b, p, ok ? "ajoute" : "max", true);
+          setTimeout(function(){ majBoutonAjouter(b, p); }, 1400);
+        });
         l.appendChild(b);
       } else { l.appendChild(el("span","stock-off",t("epuise"))); }
       art.appendChild(l);
@@ -1173,6 +1221,7 @@
     $("tiroirPied").hidden = ids.length === 0;
     $("tiroirTotal").textContent = fmt(totalPanier());
     sauverPanier();
+    majPastilles();
     if(zone){
       var nv = document.querySelector("#"+zone+' [data-k="'+k+'"]');
       if(nv){ nv.focus(); } else if(zone==="tiroir"){ $("fermerPanier").focus(); }
@@ -1290,7 +1339,7 @@
     var ids = Object.keys(panier).filter(function(id){ return trouver(id); });
     if(!ids.length){ err.textContent = t("e_vide"); return; }
     var nom = nettoyer($("nom").value), tel = nettoyer($("tel").value);
-    var retrait = $("livraison").value === "Retrait";
+    var retrait = $("modeReception").value === "Retrait";
     var mode = retrait ? t("wa_retrait") : t("wa_livraison");
     var adresse = nettoyer($("adresse").value), msg = nettoyer($("message").value);
     if(nom.length < 2){ err.textContent = t("e_nom"); $("nom").focus(); return; }
@@ -1330,7 +1379,7 @@
   $("modifierPanier").addEventListener("click", retourAuPanier);
   $("retourPanier").addEventListener("click", retourAuPanier);
 
-  $("livraison").addEventListener("change", function(){
+  $("modeReception").addEventListener("change", function(){
     $("adresse").disabled = this.value === "Retrait";
   });
   $("voirFavoris").addEventListener("click",function(){
