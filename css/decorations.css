@@ -1,0 +1,53 @@
+  /* ---- saisons et fêtes (décor automatique) ---- */
+  html[data-saison] .etoile-scintillante{color:var(--etoile,#b99acb);text-shadow:0 0 10px var(--etoile,#b99acb)}
+  .bandeau-saison{position:relative;z-index:6;display:flex;align-items:center;justify-content:center;gap:8px 14px;flex-wrap:wrap;padding:12px 52px 14px 16px;background:var(--s-fond,#2b2250);color:var(--s-fg,#fff);text-align:center;box-shadow:inset 0 -2px 0 var(--s-trait,rgba(255,255,255,.14))}
+  .bandeau-saison[hidden]{display:none}
+  .bandeau-saison.a-rayure{box-shadow:inset 0 -4px 0 #d21034}
+  .s-icone{display:inline-flex;width:46px;height:46px;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+  .s-icone svg{width:100%;height:100%;overflow:visible}
+  .s-texte{font-family:var(--serif);font-style:italic;font-size:1.1rem;font-weight:500;letter-spacing:.01em;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+  .s-cta{display:inline-flex;align-items:center;min-height:38px;padding:0 18px;border-radius:999px;border:0;background:var(--s-btn,#f2c14e);color:var(--s-btn-fg,#2b1c05);font:700 .92rem var(--sans);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);transition:transform .2s ease}
+  .s-cta:hover{transform:translateY(-1px)}
+  .s-fermer{position:absolute;right:6px;top:12px;width:38px;height:38px;border-radius:50%;background:transparent;border:0;color:inherit;font-size:1.35rem;line-height:1;cursor:pointer}
+  .s-fermer:hover{background:rgba(255,255,255,.16)}
+  .frise-saison{position:relative;height:0;z-index:6;pointer-events:none}
+  .g-svg{position:absolute;left:0;top:-6px;pointer-events:none;overflow:visible;z-index:3}
+  .g-svg .sonne{transform-box:fill-box;transform-origin:50% 0;animation:sonner 2.6s ease-in-out infinite;animation-delay:var(--d,0s)}
+  @keyframes sonner{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+  html[data-saison="noel"] .hero .wrap{margin-bottom:96px}
+  @media(min-width:861px){html[data-saison="noel"] .hero .wrap{margin-bottom:70px}}
+  .decor-sol{position:absolute;left:0;right:0;bottom:24px;z-index:1;pointer-events:none}
+  .decor-sol svg{display:block;overflow:visible}
+  .g-svg .lum{filter:drop-shadow(0 0 4px currentColor);animation:scintille 2.4s ease-in-out infinite}
+  .g-svg .lum:nth-child(3n+1){animation-delay:.6s}
+  .g-svg .lum:nth-child(3n+2){animation-delay:1.3s}
+  .g-svg .pend{transform-box:fill-box;transform-origin:50% 0;animation:balance 4.2s ease-in-out infinite;animation-delay:var(--d,0s)}
+  @keyframes balance{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}
+  @keyframes scintille{0%,100%{opacity:.55}50%{opacity:1}}
+  html.garnie .hero .wrap{margin-top:34px}
+  .neige-sol{position:absolute;left:0;right:0;bottom:-1px;height:50px;z-index:1;pointer-events:none}
+  .particules{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+  .hero .wrap{z-index:2}
+  .particule{position:absolute;top:-24px;left:var(--x);width:var(--s);height:var(--s);opacity:0;animation:tomber var(--d) linear infinite;animation-delay:var(--w);will-change:transform;backface-visibility:hidden}
+  .p-confetti{transform-origin:center;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+  .p-petale{box-shadow:inset 1px 1px 2px rgba(255,255,255,.35);filter:drop-shadow(0 1px 1px rgba(0,0,0,.08))}
+  .p-neige{border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff 0%,rgba(255,255,255,.88) 42%,rgba(255,255,255,0) 72%)}
+  .p-confetti{height:calc(var(--s) * 1.6);background:var(--c);border-radius:2px}
+  .p-petale{border-radius:80% 0 80% 0;background:linear-gradient(135deg,#fff 0%,var(--c) 70%)}
+  .p-coeur{top:auto;bottom:-30px;width:auto;height:auto;line-height:1;animation-name:monter;text-shadow:0 0 6px rgba(255,255,255,.35)}
+  @keyframes tomber{0%{transform:translate3d(0,0,0) rotate(0deg);opacity:0}8%{opacity:var(--o)}28%{transform:translate3d(calc(var(--dx)*.18 + var(--bal)),calc(var(--h)*.28),0) rotate(calc(var(--r)*.22))}52%{transform:translate3d(calc(var(--dx)*.52 - var(--bal)),calc(var(--h)*.52),0) rotate(calc(var(--r)*.58))}76%{transform:translate3d(calc(var(--dx)*.78 + var(--bal)),calc(var(--h)*.76),0) rotate(calc(var(--r)*.82));opacity:var(--o)}100%{transform:translate3d(var(--dx),var(--h),0) rotate(var(--r));opacity:0}}
+  @keyframes monter{0%{transform:translate3d(0,0,0) scale(.8);opacity:0}10%{opacity:var(--o)}90%{opacity:var(--o)}100%{transform:translate3d(var(--dx),calc(var(--h) * -1),0) scale(1.1);opacity:0}}
+  @media(max-width:480px){.s-cta ~ .s-icone{display:none}.s-icone{width:40px;height:40px}.s-texte{font-size:1.02rem}}
+  @media (prefers-reduced-motion:reduce){.particules{display:none}.g-svg .lum,.g-svg .pend,.g-svg .sonne{animation:none}.g-svg .lum{opacity:.95}}
+
+  /* Petites étoiles scintillantes — décoration légère */
+  .etoiles-decoratives{position:fixed;inset:0;z-index:5;overflow:hidden;pointer-events:none}
+  .etoile-scintillante{position:absolute;display:block;color:#b99acb;font-size:14px;line-height:1;text-shadow:0 0 8px rgba(185,154,203,.45);opacity:.12;animation:scintiller 3.8s ease-in-out infinite}
+  .etoile-scintillante:nth-child(1){top:17%;left:5%;font-size:12px;animation-delay:.2s}
+  .etoile-scintillante:nth-child(2){top:32%;right:7%;font-size:16px;animation-delay:1.1s}
+  .etoile-scintillante:nth-child(3){top:57%;left:8%;font-size:10px;animation-delay:2s}
+  .etoile-scintillante:nth-child(4){top:73%;right:5%;font-size:13px;animation-delay:.7s}
+  .etoile-scintillante:nth-child(5){top:88%;left:27%;font-size:11px;animation-delay:1.7s}
+  .etoile-scintillante:nth-child(6){top:11%;right:24%;font-size:10px;animation-delay:2.5s}
+  @keyframes scintiller{0%,100%{opacity:.08;transform:scale(.72) rotate(0deg)}50%{opacity:.38;transform:scale(1.1) rotate(24deg)}}
+  @media(prefers-reduced-motion:reduce){.etoile-scintillante{animation:none;opacity:.28}}
